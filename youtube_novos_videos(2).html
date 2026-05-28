@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Novos vídeos dos meus canais</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-2: #20242e;
+      --text: #f4f6fb;
+      --muted: #aab2c0;
+      --brand: #ff0033;
+      --brand-dark: #c90028;
+      --border: #2c3240;
+      --ok: #31c48d;
+      --danger: #f05252;
+      --shadow: 0 20px 60px rgba(0,0,0,.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255,0,51,.15), transparent 35%),
+        linear-gradient(135deg, #0f1115 0%, #151923 100%);
+      min-height: 100vh;
+    }
+
+    .container {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 4vw, 52px);
+      line-height: 1.02;
+      margin: 0 0 10px;
+      letter-spacing: -1.3px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin: 0;
+      max-width: 720px;
+      line-height: 1.55;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: .2s ease;
+      border: 1px solid var(--border);
+    }
+
+    button:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    button:active { transform: translateY(0); }
+
+    .primary {
+      background: var(--brand);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .primary:hover { background: var(--brand-dark); }
+
+    .danger {
+      color: #ffd4d4;
+      border-color: rgba(240,82,82,.4);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .card {
+      background: rgba(23,26,33,.84);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
+
+    .card-inner { padding: 20px; }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 8px 0 0;
+    }
+
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 14px 0 7px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #0d0f14;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: rgba(255,0,51,.65);
+      box-shadow: 0 0 0 4px rgba(255,0,51,.12);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 120px;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .channels {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .channel {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      background: rgba(255,255,255,.035);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .channel strong { display: block; font-size: 14px; }
+    .channel span { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; word-break: break-all; }
+    .channel button { padding: 8px 10px; border-radius: 10px; }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr 170px 170px 140px;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .watch-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0;
+      padding: 0 12px;
+      min-height: 46px;
+      border: 1px solid var(--border);
+      background: #0d0f14;
+      border-radius: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .watch-toggle input {
+      width: auto;
+      accent-color: var(--brand);
+    }
+
+    .status {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 16px;
+      min-height: 20px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--muted);
+      display: inline-block;
+    }
+
+    .dot.ok { background: var(--ok); }
+    .dot.err { background: var(--danger); }
+
+    .videos {
+      display: grid;
+      grid-template-columns: repeat( auto-fill, minmax(240px, 1fr) );
+      gap: 16px;
+    }
+
+    .video {
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: .2s ease;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+    }
+
+    .video:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255,255,255,.2);
+    }
+
+    .thumb-wrap {
+      position: relative;
+      display: block;
+      background: #050607;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+    }
+
+    .thumb-button {
+      width: 100%;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      cursor: pointer;
+    }
+
+    .thumb-button:hover { transform: none; filter: none; }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0,0,0,.72);
+      color: white;
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      max-width: calc(100% - 20px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .watched { opacity: .72; }
+
+    .watched img {
+      filter: grayscale(.65);
+      opacity: .62;
+    }
+
+    .watched-label {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(49,196,141,.92);
+      color: #06120d;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .video-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .video .title {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 700;
+      line-height: 1.32;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .title-button {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      border-radius: 0;
+      cursor: pointer;
+    }
+
+    .title-button:hover { text-decoration: underline; transform: none; filter: none; }
+
+    .meta {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+      margin-top: auto;
+    }
+
+    .empty {
+      border: 1px dashed var(--border);
+      border-radius: 20px;
+      padding: 30px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.55;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 18px;
+      line-height: 1.5;
+    }
+
+    .small-btn {
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 880px) {
+      header, .grid { grid-template-columns: 1fr; }
+      .actions { justify-content: flex-start; }
+      .toolbar { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Novos vídeos dos meus canais</h1>
+        <p class="subtitle">
+          Adicione os canais que você acompanha e veja os vídeos mais recentes em uma lista única.
+          Tudo fica salvo apenas neste navegador.
+        </p>
+      </div>
+      <div class="actions">
+        <button id="refreshBtn" class="primary">Atualizar vídeos</button>
+        <button id="clearBtn" class="danger">Limpar tudo</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <aside class="card">
+        <div class="card-inner">
+          <h2>Meus canais</h2>
+          <p class="hint">
+            Use o ID do canal, que normalmente começa com <strong>UC</strong>, ou cole um link no formato
+            <strong>youtube.com/channel/UC...</strong>.
+          </p>
+
+          <label for="channelName">Nome do canal</label>
+          <input id="channelName" placeholder="Ex.: Curso em Vídeo" />
+
+          <label for="channelInput">ID do canal ou link</label>
+          <input id="channelInput" placeholder="Ex.: UCxxxxxxxxxxxxxxxxxxxxxx" />
+
+          <div class="form-row">
+            <div>
+              <label for="maxPerChannel">Vídeos por canal</label>
+              <select id="maxPerChannel">
+                <option value="3">3 vídeos</option>
+                <option value="5" selected>5 vídeos</option>
+                <option value="10">10 vídeos</option>
+                <option value="15">15 vídeos</option>
+              </select>
+            </div>
+            <button id="addBtn" class="primary">Adicionar</button>
+          </div>
+
+          <div id="channels" class="channels"></div>
+
+          <p class="footer-note">
+            Observação: links com @handle nem sempre funcionam direto no RSS do YouTube. Quando isso acontecer,
+            abra a página do canal, veja o código-fonte ou use uma ferramenta online para descobrir o Channel ID.
+          </p>
+        </div>
+      </aside>
+
+      <section class="card">
+        <div class="card-inner">
+          <div class="toolbar">
+            <input id="searchInput" placeholder="Buscar nos títulos ou canais..." />
+            <select id="sortSelect">
+              <option value="newest" selected>Mais recentes</option>
+              <option value="oldest">Mais antigos</option>
+              <option value="channel">Por canal</option>
+            </select>
+            <label class="watch-toggle">
+              <input id="showWatchedToggle" type="checkbox" />
+              Mostrar assistidos
+            </label>
+            <button id="openAllBtn" class="small-btn">Abrir recentes</button>
+          </div>
+
+          <div class="status">
+            <span id="statusDot" class="dot"></span>
+            <span id="statusText">Adicione canais e clique em atualizar.</span>
+          </div>
+
+          <div id="videos" class="videos"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "youtube_channels_v1";
+    const VIDEO_CACHE_KEY = "youtube_video_cache_v1";
+    const WATCHED_KEY = "youtube_watched_videos_v1";
+
+    const els = {
+      channelName: document.getElementById("channelName"),
+      channelInput: document.getElementById("channelInput"),
+      maxPerChannel: document.getElementById("maxPerChannel"),
+      addBtn: document.getElementById("addBtn"),
+      channels: document.getElementById("channels"),
+      videos: document.getElementById("videos"),
+      refreshBtn: document.getElementById("refreshBtn"),
+      clearBtn: document.getElementById("clearBtn"),
+      searchInput: document.getElementById("searchInput"),
+      sortSelect: document.getElementById("sortSelect"),
+      statusDot: document.getElementById("statusDot"),
+      statusText: document.getElementById("statusText"),
+      openAllBtn: document.getElementById("openAllBtn"),
+      showWatchedToggle: document.getElementById("showWatchedToggle"),
+    };
+
+    let channels = loadChannels();
+    let videos = loadCachedVideos();
+    let watched = loadWatchedVideos();
+
+    function loadChannels() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+      catch { return []; }
+    }
+
+    function saveChannels() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(channels));
+    }
+
+    function loadCachedVideos() {
+      try { return JSON.parse(localStorage.getItem(VIDEO_CACHE_KEY)) || []; }
+      catch { return []; }
+    }
+
+    function saveCachedVideos() {
+      localStorage.setItem(VIDEO_CACHE_KEY, JSON.stringify(videos));
+    }
+
+    function loadWatchedVideos() {
+      try { return JSON.parse(localStorage.getItem(WATCHED_KEY)) || []; }
+      catch { return []; }
+    }
+
+    function saveWatchedVideos() {
+      localStorage.setItem(WATCHED_KEY, JSON.stringify(watched));
+    }
+
+    function isWatched(videoId) {
+      return watched.includes(videoId);
+    }
+
+    function markWatched(videoId) {
+      if (!watched.includes(videoId)) {
+        watched.push(videoId);
+        saveWatchedVideos();
+      }
+    }
+
+    window.toggleWatched = function(videoId) {
+      if (watched.includes(videoId)) {
+        watched = watched.filter(id => id !== videoId);
+      } else {
+        watched.push(videoId);
+      }
+      saveWatchedVideos();
+      renderVideos();
+    }
+
+    window.openAndMarkWatched = function(link, videoId) {
+      markWatched(videoId);
+      renderVideos();
+      window.open(link, "_blank", "noopener,noreferrer");
+    }
+
+    function setStatus(text, type = "") {
+      els.statusText.textContent = text;
+      els.statusDot.className = "dot" + (type ? ` ${type}` : "");
+    }
+
+    function normalizeChannelId(value) {
+      const text = value.trim();
+      const matchFromUrl = text.match(/youtube\.com\/channel\/(UC[\w-]{20,})/i);
+      if (matchFromUrl) return matchFromUrl[1];
+
+      const directId = text.match(/^(UC[\w-]{20,})$/i);
+      if (directId) return directId[1];
+
+      return null;
+    }
+
+    function escapeHtml(text) {
+      return String(text || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function escapeJs(text) {
+      return String(text || "")
+        .replaceAll("\\", "\\\\")
+        .replaceAll("'", "\\'")
+        .replaceAll('"', '\\"')
+        .replaceAll("\n", "\\n")
+        .replaceAll("\r", "");
+    }
+
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      if (Number.isNaN(date.getTime())) return "Data indisponível";
+      return date.toLocaleString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function timeAgo(dateString) {
+      const date = new Date(dateString);
+      const diffMs = Date.now() - date.getTime();
+      if (Number.isNaN(diffMs)) return "";
+
+      const minutes = Math.floor(diffMs / 60000);
+      const hours = Math.floor(minutes / 60);
+      const days = Math.floor(hours / 24);
+      const months = Math.floor(days / 30);
+
+      if (minutes < 1) return "agora mesmo";
+      if (minutes < 60) return `há ${minutes} min`;
+      if (hours < 24) return `há ${hours} h`;
+      if (days < 30) return `há ${days} dia${days > 1 ? "s" : ""}`;
+      return `há ${months} mês${months > 1 ? "es" : ""}`;
+    }
+
+    function renderChannels() {
+      if (!channels.length) {
+        els.channels.innerHTML = `<div class="empty">Nenhum canal adicionado ainda.</div>`;
+        return;
+      }
+
+      els.channels.innerHTML = channels.map((channel, index) => `
+        <div class="channel">
+          <div>
+            <strong>${escapeHtml(channel.name)}</strong>
+            <span>${escapeHtml(channel.id)}</span>
+          </div>
+          <button class="danger" onclick="removeChannel(${index})">Remover</button>
+        </div>
+      `).join("");
+    }
+
+    function renderVideos() {
+      const term = els.searchInput.value.trim().toLowerCase();
+      const sort = els.sortSelect.value;
+
+      let filtered = videos.filter(video => {
+        const haystack = `${video.title} ${video.channelName}`.toLowerCase();
+        const matchesSearch = haystack.includes(term);
+        const matchesWatchedFilter = els.showWatchedToggle.checked || !isWatched(video.id);
+        return matchesSearch && matchesWatchedFilter;
+      });
+
+      if (sort === "newest") {
+        filtered.sort((a, b) => new Date(b.published) - new Date(a.published));
+      } else if (sort === "oldest") {
+        filtered.sort((a, b) => new Date(a.published) - new Date(b.published));
+      } else if (sort === "channel") {
+        filtered.sort((a, b) => a.channelName.localeCompare(b.channelName, "pt-BR"));
+      }
+
+      if (!filtered.length) {
+        els.videos.innerHTML = `<div class="empty">Nenhum vídeo para mostrar.</div>`;
+        return;
+      }
+
+      els.videos.innerHTML = filtered.map(video => {
+        const watchedClass = isWatched(video.id) ? " watched" : "";
+        const watchedText = isWatched(video.id) ? "Marcar como não assistido" : "Marcar assistido";
+        return `
+        <article class="video${watchedClass}">
+          <button class="thumb-wrap thumb-button" onclick="openAndMarkWatched('${escapeJs(video.link)}', '${escapeJs(video.id)}')">
+            <img src="${video.thumbnail}" alt="Miniatura do vídeo" loading="lazy" />
+            <span class="badge">${escapeHtml(video.channelName)}</span>
+            ${isWatched(video.id) ? '<span class="watched-label">Assistido</span>' : ''}
+          </button>
+          <div class="video-body">
+            <button class="title title-button" onclick="openAndMarkWatched('${escapeJs(video.link)}', '${escapeJs(video.id)}')">
+              ${escapeHtml(video.title)}
+            </button>
+            <div class="meta">
+              Publicado ${timeAgo(video.published)}<br />
+              ${formatDate(video.published)}
+            </div>
+            <button class="small-btn" onclick="toggleWatched('${escapeJs(video.id)}')">${watchedText}</button>
+          </div>
+        </article>
+      `}).join("");
+    }
+
+    function addChannel() {
+      const name = els.channelName.value.trim();
+      const id = normalizeChannelId(els.channelInput.value);
+
+      if (!name) {
+        alert("Digite o nome do canal.");
+        els.channelName.focus();
+        return;
+      }
+
+      if (!id) {
+        alert("Digite um Channel ID válido, começando com UC, ou um link youtube.com/channel/UC...");
+        els.channelInput.focus();
+        return;
+      }
+
+      if (channels.some(channel => channel.id === id)) {
+        alert("Esse canal já foi adicionado.");
+        return;
+      }
+
+      channels.push({ name, id });
+      saveChannels();
+      els.channelName.value = "";
+      els.channelInput.value = "";
+      renderChannels();
+      refreshVideos();
+    }
+
+    window.removeChannel = function(index) {
+      const removed = channels[index];
+      channels.splice(index, 1);
+      videos = videos.filter(video => video.channelId !== removed.id);
+      watched = watched.filter(videoId => videos.some(video => video.id === videoId));
+      saveWatchedVideos();
+      saveChannels();
+      saveCachedVideos();
+      renderChannels();
+      renderVideos();
+      setStatus("Canal removido.", "ok");
+    }
+
+    async function fetchChannelVideos(channel) {
+      const feedUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channel.id)}`;
+      const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(feedUrl)}`;
+
+      const response = await fetch(proxyUrl, { cache: "no-store" });
+      if (!response.ok) throw new Error(`Falha ao buscar ${channel.name}`);
+
+      const xmlText = await response.text();
+      const xml = new DOMParser().parseFromString(xmlText, "text/xml");
+      const errorNode = xml.querySelector("parsererror");
+      if (errorNode) throw new Error(`Feed inválido para ${channel.name}`);
+
+      const entries = Array.from(xml.querySelectorAll("entry"));
+      const max = Number(els.maxPerChannel.value || 5);
+
+      return entries.slice(0, max).map(entry => {
+        const videoId = entry.querySelector("videoId")?.textContent || entry.querySelector("yt\\:videoId")?.textContent;
+        const title = entry.querySelector("title")?.textContent || "Sem título";
+        const link = entry.querySelector("link")?.getAttribute("href") || `https://www.youtube.com/watch?v=${videoId}`;
+        const published = entry.querySelector("published")?.textContent || entry.querySelector("updated")?.textContent || "";
+
+        return {
+          id: videoId || link,
+          channelId: channel.id,
+          channelName: channel.name,
+          title,
+          link,
+          published,
+          thumbnail: videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : "",
+        };
+      });
+    }
+
+    async function refreshVideos() {
+      if (!channels.length) {
+        videos = [];
+        saveCachedVideos();
+        renderVideos();
+        setStatus("Adicione pelo menos um canal para atualizar.");
+        return;
+      }
+
+      els.refreshBtn.disabled = true;
+      setStatus("Buscando vídeos recentes...", "");
+
+      const results = [];
+      const errors = [];
+
+      for (const channel of channels) {
+        try {
+          const channelVideos = await fetchChannelVideos(channel);
+          results.push(...channelVideos);
+        } catch (err) {
+          errors.push(channel.name);
+          console.error(err);
+        }
+      }
+
+      const unique = new Map();
+      for (const video of results) unique.set(video.id, video);
+      videos = Array.from(unique.values()).sort((a, b) => new Date(b.published) - new Date(a.published));
+
+      saveCachedVideos();
+      renderVideos();
+
+      if (errors.length) {
+        setStatus(`Atualizado com avisos. Não consegui carregar: ${errors.join(", ")}.`, "err");
+      } else {
+        setStatus(`Atualizado: ${videos.length} vídeo${videos.length === 1 ? "" : "s"} encontrado${videos.length === 1 ? "" : "s"}.`, "ok");
+      }
+
+      els.refreshBtn.disabled = false;
+    }
+
+    function clearAll() {
+      if (!confirm("Tem certeza que deseja apagar todos os canais e vídeos salvos?")) return;
+      channels = [];
+      videos = [];
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(VIDEO_CACHE_KEY);
+      localStorage.removeItem(WATCHED_KEY);
+      renderChannels();
+      renderVideos();
+      setStatus("Tudo limpo.", "ok");
+    }
+
+    function openRecentVideos() {
+      const recent = [...videos]
+        .sort((a, b) => new Date(b.published) - new Date(a.published))
+        .slice(0, 5);
+
+      if (!recent.length) {
+        alert("Nenhum vídeo para abrir.");
+        return;
+      }
+
+      recent.forEach(video => window.open(video.link, "_blank", "noopener,noreferrer"));
+    }
+
+    els.addBtn.addEventListener("click", addChannel);
+    els.refreshBtn.addEventListener("click", refreshVideos);
+    els.clearBtn.addEventListener("click", clearAll);
+    els.searchInput.addEventListener("input", renderVideos);
+    els.sortSelect.addEventListener("change", renderVideos);
+    els.showWatchedToggle.addEventListener("change", renderVideos);
+    els.openAllBtn.addEventListener("click", openRecentVideos);
+
+    els.channelInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") addChannel();
+    });
+
+    els.channelName.addEventListener("keydown", event => {
+      if (event.key === "Enter") els.channelInput.focus();
+    });
+
+    renderChannels();
+    renderVideos();
+
+    if (channels.length && !videos.length) {
+      refreshVideos();
+    } else if (videos.length) {
+      setStatus(`Mostrando ${videos.length} vídeo${videos.length === 1 ? "" : "s"} salvo${videos.length === 1 ? "" : "s"}. Clique em atualizar para buscar novos.`, "ok");
+    }
+  </script>
+</body>
+</html>
